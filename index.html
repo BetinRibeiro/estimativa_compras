@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Button Bucks Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bounce {
+            animation: bounce 0.5s;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- Header -->
+            <div class="bg-indigo-600 px-6 py-4">
+                <h1 class="text-2xl font-bold text-white flex items-center">
+                    <i data-feather="dollar-sign" class="mr-2"></i>
+                    Button Bucks Calculator
+                </h1>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="p-6">
+                <!-- Total Display -->
+                <div class="bg-indigo-50 rounded-lg p-4 mb-6 text-center">
+                    <h2 class="text-sm font-semibold text-indigo-600 mb-1">TOTAL</h2>
+                    <div class="text-4xl font-bold text-indigo-800" id="total">0</div>
+                </div>
+                
+                <!-- Buttons Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
+                    <button onclick="addValue(5)" class="btn-value bg-indigo-100 hover:bg-indigo-200 text-indigo-800 py-4 px-2 rounded-lg font-bold text-xl transition-all duration-200">
+                        +5
+                    </button>
+                    <button onclick="addValue(10)" class="btn-value bg-indigo-100 hover:bg-indigo-200 text-indigo-800 py-4 px-2 rounded-lg font-bold text-xl transition-all duration-200">
+                        +10
+                    </button>
+                    <button onclick="addValue(15)" class="btn-value bg-indigo-100 hover:bg-indigo-200 text-indigo-800 py-4 px-2 rounded-lg font-bold text-xl transition-all duration-200">
+                        +15
+                    </button>
+                    <button onclick="addValue(20)" class="btn-value bg-indigo-100 hover:bg-indigo-200 text-indigo-800 py-4 px-2 rounded-lg font-bold text-xl transition-all duration-200">
+                        +20
+                    </button>
+                    <button onclick="addValue(25)" class="btn-value bg-indigo-100 hover:bg-indigo-200 text-indigo-800 py-4 px-2 rounded-lg font-bold text-xl transition-all duration-200">
+                        +25
+                    </button>
+                    <button onclick="addValue(30)" class="btn-value bg-indigo-100 hover:bg-indigo-200 text-indigo-800 py-4 px-2 rounded-lg font-bold text-xl transition-all duration-200">
+                        +30
+                    </button>
+                </div>
+                
+                <!-- History List -->
+                <div class="border-t pt-4">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3 flex items-center">
+                        <i data-feather="list" class="mr-2"></i>
+                        Transaction History
+                    </h3>
+                    <div id="historyList" class="space-y-2">
+                        <!-- Items will be added here dynamically -->
+                        <div class="text-center text-gray-500 py-4" id="emptyState">
+                            <i data-feather="alert-circle" class="mx-auto mb-2"></i>
+                            <p>No transactions yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="bg-gray-50 px-6 py-3 text-center text-sm text-gray-500">
+                Click buttons to add values. Tap transactions to remove.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let total = 0;
+        const history = [];
+        
+        // Update total display
+        function updateTotal() {
+            document.getElementById('total').textContent = total;
+        }
+        
+        // Add value to total and history
+        function addValue(value) {
+            // Add to total
+            total += value;
+            updateTotal();
+            
+            // Add to history
+            history.push(value);
+            updateHistory();
+            
+            // Animate the clicked button
+            const buttons = document.querySelectorAll('.btn-value');
+            buttons.forEach(btn => {
+                if (btn.textContent.includes(`+${value}`)) {
+                    btn.classList.add('bounce');
+                    setTimeout(() => {
+                        btn.classList.remove('bounce');
+                    }, 500);
+                }
+            });
+        }
+        
+        // Update history list
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            const emptyState = document.getElementById('emptyState');
+            
+            // Hide empty state if there are items
+            if (history.length > 0 && emptyState) {
+                emptyState.style.display = 'none';
+            } else if (history.length === 0 && emptyState) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            // Clear and rebuild list
+            historyList.innerHTML = '';
+            
+            if (history.length === 0 && !emptyState) {
+                historyList.innerHTML = `
+                    <div class="text-center text-gray-500 py-4" id="emptyState">
+                        <i data-feather="alert-circle" class="mx-auto mb-2"></i>
+                        <p>No transactions yet</p>
+                    </div>
+                `;
+                feather.replace();
+                return;
+            }
+            
+            // Add each history item
+            history.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'fade-in bg-gray-50 hover:bg-gray-100 rounded-lg px-4 py-3 flex justify-between items-center cursor-pointer transition-colors';
+                itemElement.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3">${index + 1}</span>
+                        <span class="font-medium">+${item}</span>
+                    </div>
+                    <i data-feather="x" class="text-gray-400 hover:text-red-500"></i>
+                `;
+                
+                // Add click event to remove item
+                itemElement.addEventListener('click', () => {
+                    // Subtract from total
+                    total -= item;
+                    updateTotal();
+                    
+                    // Remove from history
+                    history.splice(index, 1);
+                    updateHistory();
+                });
+                
+                historyList.appendChild(itemElement);
+            });
+            
+            feather.replace();
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            feather.replace();
+        });
+    </script>
+</body>
+</html>
